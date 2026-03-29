@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ET Concierge | Your Personal Guide to Economic Times</title>
+  <meta name="description" content="ET AI Concierge: discover the full Economic Times ecosystem tailored to you. ET Prime, Markets, Money, Masterclasses, Wealth, Events and more." />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .hero-title {
+      background: linear-gradient(135deg, #fff 60%, rgba(255,255,255,0.6) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding-bottom: 0.15em;
+    }
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--red) 0%, #ff3854 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .feature-pills {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      animation: fadeUp 0.7s 0.35s ease both;
+    }
+    .feature-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--white-05);
+      border: 1px solid var(--white-10);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 13px;
+      color: var(--white-60);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .feature-pill:hover { background: var(--white-10); color: var(--white-90); border-color: var(--white-30); }
+    .pill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      position: relative; z-index: 5;
+      display: flex; justify-content: center; gap: 0;
+      border-top: 1px solid var(--white-10);
+      border-bottom: 1px solid var(--white-10);
+      background: var(--black-2);
+      animation: fadeUp 0.7s 0.45s ease both;
+    }
+    .stat-item {
+      flex: 1; max-width: 240px;
+      padding: 28px 24px;
+      text-align: center;
+      border-right: 1px solid var(--white-10);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 36px; font-weight: 800;
+      color: var(--white);
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+    .stat-num span { color: var(--red); }
+    .stat-label { font-size: 12px; color: var(--white-60); font-weight: 400; }
+
+    .page-curtain {
+      position: fixed; inset: 0; z-index: 999;
+      background: var(--black);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .page-curtain.active { opacity: 1; pointer-events: all; }
+
+    @media (max-width: 600px) {
+      .stats-row { flex-wrap: wrap; }
+      .stat-item { min-width: 50%; border-right: none; border-bottom: 1px solid var(--white-10); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-curtain" id="curtain"></div>
+
+<div class="auth-overlay" id="auth-overlay">
+  <div class="auth-modal">
+    <button class="close-auth" id="close-auth">&times;</button>
+    
+    <!-- LOGIN VIEW -->
+    <div id="login-view">
+      <div class="auth-header">
+        <h3>Welcome Back</h3>
+        <p>Sign in to your Economic Times account to access your personalised Concierge.</p>
+      </div>
+      <form class="auth-form" id="login-form">
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="Enter your email" required />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn-primary auth-btn">Sign In</button>
+        <div class="auth-footer">
+          Don't have an account? <a href="#" id="go-to-signup">Sign up here</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- SIGNUP VIEW -->
+    <div id="signup-view" style="display: none;">
+      <div class="auth-header">
+        <h3>Create Account</h3>
+        <p>Join Economic Times to start building your personal ecosystem.</p>
+      </div>
+      <form class="auth-form" id="signup-form">
+        <div class="input-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Enter your name" required />
+        </div>
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="Enter your email" required />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Create a password" required />
+        </div>
+        <button type="submit" class="btn-primary auth-btn">Create Account</button>
+        <div class="auth-footer">
+          Already have an account? <a href="#" id="go-to-login">Sign in here</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<div class="landing-page">
+
+  <div class="landing-bg">
+    <div class="grid-overlay"></div>
+    <div class="radial-glow"></div>
+    <div class="bottom-line"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-logo">
+      <div class="et-badge">ET</div>
+      <span class="brand-name">Economic Times</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <select class="lang-select" id="lang-select">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="bn">বাংলা</option>
+        <option value="te">తెలుగు</option>
+        <option value="mr">मराठी</option>
+        <option value="ta">தமிழ்</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="kn">ಕನ್ನಡ</option>
+        <option value="ml">മലയാളം</option>
+      </select>
+      <div class="nav-tag">AI Concierge</div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span class="pulse-dot"></span>
+      AI-Powered &nbsp;|&nbsp; Real-time &nbsp;|&nbsp; Personalised
+    </div>
+
+    <h1 class="hero-title">
+      Your <span class="accent">Personal Guide</span><br>
+      to <span class="thin">Everything</span> ET
+    </h1>
+
+    <p class="hero-sub">
+      Most users only discover 10% of the vast ET ecosystem.<br>
+      <em>Discover what you're missing.</em>
+    </p>
+
+    <div class="feature-pills">
+      <div class="feature-pill"><span class="pill-dot"></span>Smart Profiling</div>
+      <div class="feature-pill"><span class="pill-dot"></span>Ecosystem Mapping</div>
+      <div class="feature-pill"><span class="pill-dot"></span>Financial Guidance</div>
+      <div class="feature-pill"><span class="pill-dot"></span>Personalised Recommendations</div>
+      <div class="feature-pill"><span class="pill-dot"></span>Private and Secure</div>
+    </div>
+
+    <div class="cta-area">
+      <button class="btn-primary" id="start-btn">
+        Start My Concierge Experience
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12,5 19,12 12,19"/>
+        </svg>
+      </button>
+      <button class="btn-secondary" id="returning-btn">
+        I'm a Returning User
+      </button>
+
+    </div>
+  </section>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-num">50<span>M+</span></div>
+      <div class="stat-label">Monthly Readers</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">10<span>+</span></div>
+      <div class="stat-label">ET Products and Services</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">30<span>+</span></div>
+      <div class="stat-label">Financial Partners</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">25<span>yrs</span></div>
+      <div class="stat-label">Trusted Business Journalism</div>
+    </div>
+  </div>
+
+  <div class="ecosystem-strip">
+    <span class="strip-label">ET Ecosystem</span>
+    <div class="strip-divider"></div>
+    <div class="strip-items">
+      <a href="https://economictimes.indiatimes.com/prime" target="_blank" class="strip-item"><span class="dot"></span>ET Prime</a>
+      <a href="https://economictimes.indiatimes.com/markets" target="_blank" class="strip-item"><span class="dot"></span>ET Markets</a>
+      <a href="https://etmoney.com" target="_blank" class="strip-item"><span class="dot"></span>ET Money</a>
+      <a href="https://etnow.in" target="_blank" class="strip-item"><span class="dot"></span>ET Now</a>
+      <a href="https://economictimes.indiatimes.com/wealth" target="_blank" class="strip-item"><span class="dot"></span>ET Wealth</a>
+      <a href="https://et-edge.com" target="_blank" class="strip-item"><span class="dot"></span>ET Edge Events</a>
+      <a href="https://brandequity.economictimes.com" target="_blank" class="strip-item"><span class="dot"></span>ET Brand Equity</a>
+      <a href="https://economictimes.indiatimes.com/small-biz" target="_blank" class="strip-item"><span class="dot"></span>ET Rise</a>
+      <a href="https://hr.economictimes.com" target="_blank" class="strip-item"><span class="dot"></span>ET HRWorld</a>
+      <a href="https://economictimes.indiatimes.com" target="_blank" class="strip-item"><span class="dot"></span>Regional Editions</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const authOverlay = document.getElementById('auth-overlay');
+  const loginView = document.getElementById('login-view');
+  const signupView = document.getElementById('signup-view');
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    // If starting fresh, we can either prompt to sign up, or just go to concierge
+    // Let's prompt to sign up for new users
+    authOverlay.classList.add('active');
+    loginView.style.display = 'none';
+    signupView.style.display = 'block';
+  });
+  
+  document.getElementById('returning-btn').addEventListener('click', () => {
+    authOverlay.classList.add('active');
+    loginView.style.display = 'block';
+    signupView.style.display = 'none';
+  });
+
+  document.getElementById('close-auth').addEventListener('click', () => {
+    authOverlay.classList.remove('active');
+  });
+
+  document.getElementById('go-to-signup').addEventListener('click', (e) => {
+    e.preventDefault();
+    loginView.style.display = 'none';
+    signupView.style.display = 'block';
+  });
+  
+  document.getElementById('go-to-login').addEventListener('click', (e) => {
+    e.preventDefault();
+    signupView.style.display = 'none';
+    loginView.style.display = 'block';
+  });
+
+  document.getElementById('signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+
+    try {
+      const res = await fetch('/api/signup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('etUser', JSON.stringify(data.user));
+        document.getElementById('curtain').classList.add('active');
+        authOverlay.classList.remove('active');
+        setTimeout(() => { window.location.href = 'concierge.html'; }, 500);
+      } else {
+        alert(data.error);
+      }
+    } catch(err) {
+      alert('Error connecting to backend.');
+    }
+  });
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('etUser', JSON.stringify(data.user));
+        const isReturning = data.user.profile && data.user.profile.profession ? true : false;
+        
+        document.getElementById('curtain').classList.add('active');
+        authOverlay.classList.remove('active');
+        setTimeout(() => { window.location.href = 'concierge.html?returning=' + isReturning; }, 500);
+      } else {
+        alert(data.error);
+      }
+    } catch(err) {
+      alert('Error connecting to backend.');
+    }
+  });
+</script>
+</body>
+</html>

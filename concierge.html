@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ET Concierge — Chat</title>
+  <meta name="description" content="Your personalised AI Concierge for Economic Times — profiling, recommendations, and financial guidance." />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Entry animation for the concierge page */
+    .concierge-page {
+      animation: pageSlide 0.45s ease both;
+    }
+    /* Mobile profile toggle */
+    .mobile-profile-toggle {
+      display: none;
+      position: fixed;
+      bottom: 90px; right: 20px;
+      width: 48px; height: 48px;
+      background: var(--red);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 4px 20px var(--red-glow);
+      align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .mobile-profile-toggle:hover { transform: scale(1.1); }
+    @media (max-width: 768px) {
+      .mobile-profile-toggle { display: flex; }
+      .profile-panel.mobile-open { display: flex; position: fixed; inset: 65px 0 0 0; z-index: 50; }
+    }
+
+    /* Micro section for the profile panel when empty */
+    .empty-profile-hint {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--white-30);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .empty-profile-hint .hint-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+
+    /* Welcome banner across top of chat */
+    .chat-welcome-banner {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--red-subtle);
+      border-bottom: 1px solid rgba(208,2,27,0.15);
+      font-size: 13px;
+      color: var(--white-60);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .chat-welcome-banner strong { color: var(--red); }
+
+    /* Back button */
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 500;
+      color: var(--white-60);
+      background: none; border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .btn-back:hover { color: var(--white-90); }
+    .btn-back svg { transition: var(--transition); }
+    .btn-back:hover svg { transform: translateX(-3px); }
+  </style>
+</head>
+<body>
+
+<div class="concierge-page" id="concierge-page">
+
+  <!-- TOP NAVBAR -->
+  <header class="concierge-navbar">
+    <div class="nav-left">
+      <a href="index.html" class="btn-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12,19 5,12 12,5"/>
+        </svg>
+        Back
+      </a>
+      <div style="width:1px;height:20px;background:var(--white-10);margin:0 4px;"></div>
+      <div class="nav-logo" style="display:flex;align-items:center;gap:10px;">
+        <div class="et-badge" style="font-size:17px;padding:4px 10px;">ET</div>
+        <span class="brand-name" style="font-size:15px;">Concierge</span>
+      </div>
+    </div>
+    <div class="ai-status">
+      <span class="live-dot"></span>
+      AI Active
+    </div>
+    <div class="nav-actions">
+      <select class="lang-select" id="lang-select" style="margin-right: 8px;">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="bn">বাংলা</option>
+        <option value="te">తెలుగు</option>
+        <option value="mr">मराठी</option>
+        <option value="ta">தமிழ்</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="kn">ಕನ್ನಡ</option>
+        <option value="ml">മലയാളം</option>
+      </select>
+      <button class="icon-btn" title="Reset conversation" onclick="resetConversation()" id="btn-reset">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 1,10 7,10"/><path d="M3.51,15a9,9,0,1,0,.49-3.09"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="chat-progress">
+    <div class="chat-progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <!-- STAGE BAR -->
+  <div class="chat-stage-bar">
+    <div class="stage-step">
+      <div class="stage-dot active" id="stage-0">1</div>
+      <span class="stage-label active" id="stage-lbl-0">Profile</span>
+    </div>
+    <div class="stage-connector"></div>
+    <div class="stage-step">
+      <div class="stage-dot" id="stage-1">2</div>
+      <span class="stage-label" id="stage-lbl-1">Financial Life</span>
+    </div>
+    <div class="stage-connector"></div>
+    <div class="stage-step">
+      <div class="stage-dot" id="stage-2">3</div>
+      <span class="stage-label" id="stage-lbl-2">Your ET Map</span>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="concierge-main">
+
+    <!-- LEFT: PROFILE PANEL -->
+    <aside class="profile-panel" id="profile-panel">
+
+      <!-- Avatar + completion ring -->
+      <div class="profile-header">
+        <div style="position:relative;width:72px;margin:0 auto 14px;">
+          <div class="completion-ring">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle class="track" cx="36" cy="36" r="32" fill="none" stroke-width="4"/>
+              <circle class="fill" cx="36" cy="36" r="32" fill="none" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="completion-pct">0%</div>
+          </div>
+        </div>
+        <div class="profile-name">Your Profile</div>
+        <div class="profile-title">Building your ET map…</div>
+      </div>
+
+      <!-- Empty state hint -->
+      <div class="empty-profile-hint" id="profile-empty-hint">
+        <div class="hint-icon">💬</div>
+        Answer the questions on the right to see your profile build here in real-time.
+      </div>
+
+      <!-- Profile fields (populated by JS) -->
+      <div class="profile-section" id="profile-fields-section" style="display:none">
+        <div class="profile-section-title">About You</div>
+        <div id="profile-fields"></div>
+      </div>
+
+      <!-- Goals tags -->
+      <div class="profile-section" id="profile-goals-section" style="display:none">
+        <div class="profile-section-title">Your Financial Goals</div>
+        <div class="tag-cloud" id="profile-goals"></div>
+      </div>
+
+      <!-- Interests tags -->
+      <div class="profile-section" id="profile-interests-section" style="display:none">
+        <div class="profile-section-title">Your Interests</div>
+        <div class="tag-cloud" id="profile-interests"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="profile-section rec-section" id="rec-section" style="display:none">
+        <div class="profile-section-title">Top Picks for You</div>
+        <div id="rec-cards"></div>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT: CHAT PANEL -->
+    <main class="chat-panel">
+      <div class="chat-messages" id="chat-messages"></div>
+
+      <!-- Input bar -->
+      <div class="chat-input-area">
+        <div class="chat-input-wrapper">
+          <textarea
+            id="chat-input"
+            placeholder="Choose an option above..."
+            rows="1"
+            disabled
+          ></textarea>
+          <button class="send-btn" id="send-btn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+</div>
+
+<!-- Mobile profile toggle -->
+<button class="mobile-profile-toggle" id="mobile-profile-toggle" onclick="toggleMobileProfile()" title="View your profile">👤</button>
+
+<script src="products.js"></script>
+<script src="concierge.js"></script>
+<script>
+  function resetConversation() {
+    if (confirm('Start over? Your profile will be completely reset.')) {
+      localStorage.removeItem('etUser');
+      window.location.href = 'index.html';
+    }
+  }
+
+  function toggleMobileProfile() {
+    const panel = document.getElementById('profile-panel');
+    panel.classList.toggle('mobile-open');
+  }
+</script>
+</body>
+</html>
